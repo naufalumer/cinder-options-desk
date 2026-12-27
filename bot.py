@@ -161,7 +161,8 @@ class Desk:
                 continue
             exp_dt = datetime.strptime(chosen, "%d%b%y").replace(tzinfo=timezone.utc)
             years = max((exp_dt - datetime.now(timezone.utc)).days, 1) / 365.0
-            iv = sorted(c["iv"] for c in chain if c["expiry"] == chosen)[len(chain) // 4] or 0.7
+            ivs = sorted(c["iv"] for c in chain if c["expiry"] == chosen and c["iv"] > 0)
+            iv = ivs[len(ivs) // 2] if ivs else 0.7
             for kind in ("put", "call"):
                 legs = [c for c in chain if c["expiry"] == chosen and c["kind"] == kind]
                 ks = strike_for_delta(spot, years, iv, kind, SHORT_DELTA)
